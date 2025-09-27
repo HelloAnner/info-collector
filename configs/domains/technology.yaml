@@ -1,0 +1,17 @@
+domain_name: "科技与信息化"
+template_file: "tech_info.tmpl"
+scrape_targets:
+  - url: "https://www.miit.gov.cn/xwdt/gxdt/"
+    list_item_selector: ".zxxx_list li"
+    link_selector: "a"
+    title_selector: "a"
+    date_selector: ".time"
+    article_content_selector: ".article-content, .detail_content, .content"
+  - url: "https://www.most.gov.cn/kjbgz/"
+    list_item_selector: ".zxxx_list li, .list li"
+    link_selector: "a"
+    title_selector: "a"
+    date_selector: ".time, .date"
+    article_content_selector: ".article-content, .detail_content, .TRS_Editor"
+subscribers:
+  - "tech@test.com"

@@ -1,0 +1,17 @@
+domain_name: "教育与人社政策"
+template_file: "education_hr.tmpl"
+scrape_targets:
+  - url: "http://www.moe.gov.cn/jyb_xwfb/"
+    list_item_selector: ".list_ej li, .list li"
+    link_selector: "a"
+    title_selector: "a"
+    date_selector: ".date, .time"
+    article_content_selector: ".TRS_Editor, .detail_content, .article-content"
+  - url: "http://www.mohrss.gov.cn/SYrlzyhshbzb/dongtaixinwen/"
+    list_item_selector: ".list li"
+    link_selector: "a"
+    title_selector: "a"
+    date_selector: ".time, .date"
+    article_content_selector: ".content, .TRS_Editor, .detail_content"
+subscribers:
+  - "education@test.com"

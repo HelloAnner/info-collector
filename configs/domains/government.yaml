@@ -1,0 +1,17 @@
+domain_name: "政府政策资讯"
+template_file: "government_policy.tmpl"
+scrape_targets:
+  - url: "http://www.gov.cn/xinwen/"
+    list_item_selector: ".news_box .list li"
+    link_selector: "a"
+    title_selector: "a"
+    date_selector: ".date"
+    article_content_selector: ".pages_content"
+  - url: "https://www.ndrc.gov.cn/fgsj/"
+    list_item_selector: ".list_01 li"
+    link_selector: "a"
+    title_selector: "a"
+    date_selector: ".fr"
+    article_content_selector: ".TRS_Editor"
+subscribers:
+  - "policy@test.com"

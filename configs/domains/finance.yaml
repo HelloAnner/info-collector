@@ -1,0 +1,17 @@
+domain_name: "财政经济政策"
+template_file: "finance_policy.tmpl"
+scrape_targets:
+  - url: "http://www.mof.gov.cn/zhengwuxinxi/caizhengxinwen/"
+    list_item_selector: ".list li"
+    link_selector: "a"
+    title_selector: "a"
+    date_selector: ".date, .time"
+    article_content_selector: ".detail-content, .TRS_Editor, .content"
+  - url: "http://www.pbc.gov.cn/goutongjiaoliu/113456/113469/"
+    list_item_selector: ".list li"
+    link_selector: "a"
+    title_selector: "a"
+    date_selector: ".fr, .date"
+    article_content_selector: ".detail_content, .TRS_Editor"
+subscribers:
+  - "finance@test.com"

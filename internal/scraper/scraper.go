@@ -50,7 +50,7 @@ type HTTPScraper struct {
 // NewHTTPScraper 创建一个基于HTTP的抓取器实例。
 func NewHTTPScraper() Scraper {
 	client := &http.Client{
-		Timeout: 30 * time.Second,
+		Timeout: 45 * time.Second, // 增加超时时间以应对慢速网站
 	}
 
 	converter := md.NewConverter("", true, nil)
@@ -128,6 +128,52 @@ func (h *HTTPScraper) scrapeTarget(target config.ScrapeTarget) ([]Article, error
 	return articles, nil
 }
 
+// httpGetWithRetry 带重试机制的HTTP GET请求
+func (h *HTTPScraper) httpGetWithRetry(url string, maxRetries int) (*http.Response, error) {
+	var lastErr error
+
+	for attempt := 0; attempt <= maxRetries; attempt++ {
+		if attempt > 0 {
+			// 指数退避: 1s, 2s, 4s
+			sleepDuration := time.Duration(1<<uint(attempt-1)) * time.Second
+			log.Printf("请求失败，%v后重试 (尝试 %d/%d): %s", sleepDuration, attempt, maxRetries, url)
+			time.Sleep(sleepDuration)
+		}
+
+		req, err := http.NewRequest("GET", url, nil)
+		if err != nil {
+			return nil, fmt.Errorf("创建请求失败: %w", err)
+		}
+
+		// 设置User-Agent以提高兼容性
+		req.Header.Set("User-Agent", "Mozilla/5.0 (compatible; gokao-daily/1.0; +http://gokao-daily.com/bot)")
+		req.Header.Set("Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8")
+		req.Header.Set("Accept-Language", "zh-CN,zh;q=0.9,en;q=0.8")
+
+		resp, err := h.client.Do(req)
+		if err != nil {
+			lastErr = err
+			continue
+		}
+
+		// 检查状态码
+		if resp.StatusCode == http.StatusOK {
+			return resp, nil
+		}
+
+		// 对于某些错误状态码，不需要重试
+		if resp.StatusCode == http.StatusNotFound || resp.StatusCode == http.StatusForbidden {
+			resp.Body.Close()
+			return nil, fmt.Errorf("服务器返回错误状态码: %d", resp.StatusCode)
+		}
+
+		resp.Body.Close()
+		lastErr = fmt.Errorf("服务器返回状态码: %d", resp.StatusCode)
+	}
+
+	return nil, fmt.Errorf("请求在 %d 次重试后仍然失败: %w", maxRetries, lastErr)
+}
+
 // articleLink 内部结构体，用于在阶段一和阶段二之间传递信息。
 type articleLink struct {
 	URL   string
@@ -137,15 +183,11 @@ type articleLink struct {
 
 // parseListPage 解析列表页，提取今日文章链接。
 func (h *HTTPScraper) parseListPage(target config.ScrapeTarget) ([]articleLink, error) {
-	resp, err := h.client.Get(target.URL)
+	resp, err := h.httpGetWithRetry(target.URL, 2) // 最多重试2次
 	if err != nil {
 		return nil, fmt.Errorf("请求列表页失败: %w", err)
 	}
 	defer resp.Body.Close()
-
-	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("列表页返回状态码: %d", resp.StatusCode)
-	}
 
 	doc, err := goquery.NewDocumentFromReader(resp.Body)
 	if err != nil {
@@ -203,15 +245,11 @@ func (h *HTTPScraper) parseListPage(target config.ScrapeTarget) ([]articleLink, 
 
 // processArticle 处理单篇文章，提取内容并下载资源。
 func (h *HTTPScraper) processArticle(link articleLink, contentSelector string) (*Article, error) {
-	resp, err := h.client.Get(link.URL)
+	resp, err := h.httpGetWithRetry(link.URL, 1) // 详情页重试1次即可
 	if err != nil {
 		return nil, fmt.Errorf("请求文章页面失败: %w", err)
 	}
 	defer resp.Body.Close()
-
-	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("文章页面返回状态码: %d", resp.StatusCode)
-	}
 
 	doc, err := goquery.NewDocumentFromReader(resp.Body)
 	if err != nil {
