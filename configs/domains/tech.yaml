@@ -1,0 +1,11 @@
+domain_name: "科技新闻"
+template_file: "tech_weekly.tmpl"
+scrape_targets:
+  - url: "https://www.miit.gov.cn/xwdt/gxdt/"
+    list_item_selector: ".list li"
+    link_selector: "a"
+    title_selector: "a"
+    date_selector: ".time"
+    article_content_selector: ".article-content"
+subscribers:
+  - "tech-news@example.com"

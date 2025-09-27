@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{.DomainName}} - 每周资讯摘要</title>
+    <style>
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f0f8ff;
+        }
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .header {
+            text-align: center;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+        .header h1 {
+            color: #3498db;
+            margin: 0;
+            font-size: 28px;
+        }
+        .header .date {
+            color: #666;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+        .summary {
+            background-color: #e8f4fd;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 30px;
+            border-left: 4px solid #3498db;
+        }
+        .article {
+            margin-bottom: 40px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 30px;
+        }
+        .article:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+        }
+        .article-title {
+            color: #2c3e50;
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .article-meta {
+            color: #666;
+            font-size: 13px;
+            margin-bottom: 15px;
+        }
+        .article-content {
+            line-height: 1.8;
+            color: #555;
+        }
+        .article-content h1, .article-content h2, .article-content h3 {
+            color: #2c3e50;
+            margin-top: 20px;
+            margin-bottom: 10px;
+        }
+        .article-content img {
+            max-width: 100%;
+            height: auto;
+            display: block;
+            margin: 15px auto;
+            border-radius: 5px;
+        }
+        .article-content a {
+            color: #3498db;
+            text-decoration: none;
+        }
+        .article-content a:hover {
+            text-decoration: underline;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+            color: #999;
+            font-size: 12px;
+        }
+        .original-link {
+            display: inline-block;
+            background-color: #3498db;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 4px;
+            text-decoration: none;
+            font-size: 13px;
+            margin-top: 10px;
+        }
+        .original-link:hover {
+            background-color: #2980b9;
+            color: white;
+        }
+        .tech-badge {
+            display: inline-block;
+            background-color: #27ae60;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            margin-left: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>{{.DomainName}} <span class="tech-badge">TECH</span></h1>
+            <div class="date">每周资讯摘要</div>
+        </div>
+
+        <div class="summary">
+            <strong>本期摘要：</strong> 精选 {{len .Articles}} 篇科技资讯，包含人工智能、数字化转型、信息技术政策等前沿动态。
+        </div>
+
+        {{range $index, $article := .Articles}}
+        <div class="article">
+            <div class="article-title">文章 {{$article.Title}}</div>
+            <div class="article-meta">
+                发布时间：{{$article.PublicationDate.Format "2006年01月02日 15:04"}} |
+                <a href="{{$article.OriginalURL}}" class="original-link" target="_blank">查看原文</a>
+            </div>
+            <div class="article-content">
+                {{$article.MarkdownContent}}
+            </div>
+        </div>
+        {{end}}
+
+        <div class="footer">
+            <p>🤖 本邮件由 gokao-daily 智能资讯系统自动生成和发送</p>
+            <p>专注科技前沿 | 聚焦政策动态 | 服务数字化发展</p>
+            <p>如需退订或有任何问题，请联系系统管理员</p>
+        </div>
+    </div>
+</body>
+</html>
